@@ -1,4 +1,4 @@
-# 2026-11-17 10:54:39 by RouterOS 7.25.1
+# 2026-12-02 00:53:45 by RouterOS 7.25.1
 #
 # model = E62iUGS-2axD5axT
 /ip neighbor discovery-settings
@@ -20,7 +20,7 @@ set www available-from=192.168.0.0/24,10.0.10.0/24
 set www-ssl available-from=192.168.0.0/24,10.0.10.0/24
 set winbox available-from=192.168.0.0/24,10.0.10.0/24
 set api disabled=yes
-set api-ssl disabled=yes
+set api-ssl available-from=10.0.40.102/32,10.0.40.104/32 certificate=api-ssl
 /ipv6 firewall address-list
 add address=::/128 comment="defconf: unspecified address" list=bad_ipv6
 add address=::1/128 comment="defconf: lo" list=bad_ipv6
@@ -78,6 +78,9 @@ set enabled=yes
 /system ntp client servers
 add address=192.168.0.1
 add address=time.google.com
+/user group
+add name=homeassistant policy="read,api,!local,!telnet,!ssh,!ftp,!reboot,!writ\
+    e,!policy,!test,!winbox,!password,!web,!sniff,!sensitive,!romon,!rest-api"
 /user ssh-keys
 add info=jsolon@sleeper.local key="ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDWZE0\
     iTc2TT6KalPt0f0Xqkft9WgyTK72CbqKYKCkkmpeckKA6zBBWW4MOztoIJ7GBLqWiZudLUbqRh\

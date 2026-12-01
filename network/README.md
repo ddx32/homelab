@@ -265,9 +265,20 @@ plane. Apply what the router already does, on both devices:
 Applied 2026-09-03 to both. `ftp`, `telnet`, `api`, `api-ssl` and `www-ssl` are disabled;
 `ssh`, `www`, `winbox` and (on the switch) `reverse-proxy` are restricted to mgmt + lab.
 
+**Exception (2026-12-02): `api-ssl` on the AP is on for Home Assistant's MikroTik
+integration**, which reads the Wi-Fi registration table for phone presence. It is limited to
+the k3s nodes (`available-from=10.0.40.102/32,10.0.40.104/32`, HA is `hostNetwork`), uses a
+self-signed cert `api-ssl` (self-signing needs `key-usage=key-cert-sign` or `sign` fails
+with `CA not found`), and logs in as user `homeassistant`, group `homeassistant` with
+`policy=read,api` and the same address limit. In HA, "Verify SSL" means *use* SSL (it never
+checks the cert), so it must be on with port 8729. Its password lives only in HA's config entry;
+to rotate it, `/user set homeassistant password=...` then reconfigure the integration.
+The MikroTik entities include reboot/shutdown buttons and interface switches; the read-only
+user makes them fail harmlessly.
+
 Two traps worth keeping:
 
-- **The AP runs RouterOS 7.20 and spells the property `address=`, not `available-from=`.**
+- **The AP ran RouterOS 7.20 then and spelled the property `address=`, not `available-from=`.**
   The switch is on 7.24 and uses `available-from=`. The wrong one fails with
   `expected end of command`.
 - **A port probe cannot verify this.** RouterOS completes the TCP handshake and *then* closes,
