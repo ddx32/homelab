@@ -52,7 +52,7 @@
       changed_when: true
 
 - name: Power off the Pis
-  hosts: printer-buddy:overwatcher
+  hosts: printer-buddy:overwatcher:2dprintman
   become: true
   ignore_unreachable: true
   gather_facts: false

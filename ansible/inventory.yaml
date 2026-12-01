@@ -13,6 +13,9 @@ others:
   hosts:
     overwatcher: # RPi 4
       ansible_host: 10.0.10.128
+    2dprintman: # RPi, CUPS + ipp-usb for the Canon PIXMA G2030 (vlan20). Dynamic lease (was .62), so mDNS name
+      ansible_host: 2dprintman.local
+      ansible_user: pi # key: "id_rsa aurelius" in 1Password, not ~/.ssh/id_rsa
 
 jehlinet_vms:
   hosts:
