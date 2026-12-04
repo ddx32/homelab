@@ -1,6 +1,8 @@
 name: navidrome
 image: docker.io/deluan/navidrome
 version: latest
+dataStorage: 5Gi
+nodeSelector: {}
 nfs:
   server: example.com
   paths:

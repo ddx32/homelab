@@ -25,3 +25,20 @@ spec:
       storage: 1000Gi
   volumeName: {{ .Values.name }}-music-pv
   storageClassName: nfs
+---
+# /data (navidrome.db and caches) must not live on NFS: SQLite lock round-trips through omv
+# stalled queries for 10-30s. It is node-local; "keep" stops an uninstall from deleting it.
+# The NFS data volume above is only the seed source now.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.name }}-data-local
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.dataStorage }}
+  storageClassName: local-path
