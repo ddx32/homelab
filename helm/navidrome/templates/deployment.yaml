@@ -30,7 +30,7 @@ spec:
       initContainers:
       - name: seed-data
         image: {{ .Values.image }}:{{ .Values.version }}
-        command: ["sh", "-c", "[ -e /data/.seeded ] || { cp -a /nfs/. /data/ && touch /data/.seeded; }"]
+        command: ["sh", "-c", "[ -e /data/.seeded ] || { cp -R /nfs/. /data/ && touch /data/.seeded; }"]
         volumeMounts:
           - mountPath: /data
             name: data

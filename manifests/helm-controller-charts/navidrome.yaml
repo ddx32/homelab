@@ -12,7 +12,7 @@ spec:
   repo: https://ddx32.github.io/homelab
   chart: navidrome
   targetNamespace: navidrome
-  version: 0.1.5
+  version: 0.1.6
   valuesContent: |-
     version: 0.64.2
     # /data (SQLite + caches) is node-local; kube-worker is off pve (hard freezes). The NFS
