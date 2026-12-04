@@ -23,3 +23,15 @@ Pin a chart's image tag in its HelmChart manifest (`valuesContent.imageTag` in
 then a one-line manifest change plus `kubectl apply`, with no chart version bump or
 chart release. Only bump the chart (`version` in `Chart.yaml` and the manifest) when the
 templates change. A chart that hardcodes the tag in a template: move it to a value first.
+
+## SQLite apps
+
+Never put an app's SQLite database on NFS. Over NFSv3 every lock goes through omv,
+so queries stall 10-30s (`context deadline exceeded`) in bursts. Navidrome and Prusa
+Connect both hit this. Give the database a `local-path` PVC (`helm.sh/resource-policy:
+keep`), pin the pod with `nodeSelector` to kube-worker (kube-captain is on pve, which
+hard-freezes), and use `strategy: Recreate`. Seed an empty volume from the old NFS
+copy in an init container that writes a marker only after a full copy. Use `cp -R`,
+not `cp -a`: `-a` fails on the root-owned volume root, so the marker is never set and
+the next restart copies the stale NFS database over the live one. After the move, the
+NFS copy is out of date; it's only the seed source, not a backup.
