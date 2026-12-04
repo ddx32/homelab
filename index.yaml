@@ -333,6 +333,15 @@ entries:
     version: 0.1.0
   navidrome:
   - apiVersion: v2
+    created: "2026-12-04T15:17:40.084562523Z"
+    description: Modern Music Server and Streamer compatible with Subsonic/Airsonic
+    digest: 4de3f36127a8a8493786f7500a29f6cfd098e7a3a30b177dfb4aeac5342b2d46
+    name: navidrome
+    type: application
+    urls:
+    - https://github.com/ddx32/homelab/releases/download/navidrome-0.1.6/navidrome-0.1.6.tgz
+    version: 0.1.6
+  - apiVersion: v2
     created: "2026-12-04T15:16:00.789632746Z"
     description: Modern Music Server and Streamer compatible with Subsonic/Airsonic
     digest: 5562b726291dc6d4620d8c8b9bd190c1f3dfe81ad85ed84d53c68bda0f6ad923
@@ -594,4 +603,4 @@ entries:
     urls:
     - https://github.com/ddx32/homelab/releases/download/transmission-0.1.2/transmission-0.1.2.tgz
     version: 0.1.2
-generated: "2026-12-04T15:16:00.789744166Z"
+generated: "2026-12-04T15:17:40.084647385Z"
