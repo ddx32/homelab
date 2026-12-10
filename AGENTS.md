@@ -35,3 +35,11 @@ copy in an init container that writes a marker only after a full copy. Use `cp -
 not `cp -a`: `-a` fails on the root-owned volume root, so the marker is never set and
 the next restart copies the stale NFS database over the live one. After the move, the
 NFS copy is out of date; it's only the seed source, not a backup.
+
+The `local-path` volumes (Navidrome, Prusa Connect, Gatus, Jellyfin's `/config/data`)
+share kube-worker's 20 GB root disk with container images and emptyDirs (Jellyfin's
+transcoding `/cache`). An image pull can push it near full until the kubelet garbage
+collects images; Jellyfin then refuses to start ("insufficient free space ... Required:
+2GiB"). Check free space before adding another local volume or big image there
+(`kubectl get --raw /api/v1/nodes/kube-worker/proxy/stats/summary`), and grow the disk
+on holly rather than squeezing it.
