@@ -5,9 +5,10 @@
 # Gatus watches its config file, and the ConfigMap is mounted as a directory (not subPath),
 # so `kubectl apply -f` of this file is picked up within a minute without a restart.
 #
-# History is SQLite on the NAS (/export/ssd-data/gatus, root:users 2777 like mosquitto's,
-# because the export squashes root). One replica with Recreate, so only one writer ever
-# touches the database: SQLite's locking is not reliable over NFS.
+# History (SQLite, /data/gatus.db) is a local-path volume on kube-worker: SQLite must not
+# live on NFS (see AGENTS.md). The NAS copy (/export/ssd-data/gatus, root:users 2777 like
+# mosquitto's, because the export squashes root) is the stale pre-move copy, used only to
+# seed an empty volume.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -141,6 +142,13 @@ spec:
     spec:
       # Off pve, so it can still alert when pve freezes (kube-worker is on holly).
       nodeSelector: {kubernetes.io/hostname: kube-worker}
+      initContainers:
+        - name: seed-data
+          image: busybox:1.37.0
+          command: ["sh", "-c", "[ -e /data/.seeded ] || { cp -R /nfs/. /data/ && touch /data/.seeded; }"]
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: nfs-data, mountPath: /nfs, readOnly: true}
       containers:
         - name: gatus
           image: twinproduction/gatus:v5.38.0
@@ -169,6 +177,9 @@ spec:
           configMap:
             name: gatus-config
         - name: data
+          persistentVolumeClaim:
+            claimName: gatus-data-local
+        - name: nfs-data
           persistentVolumeClaim:
             claimName: gatus-data-pvc
 ---
@@ -214,3 +225,16 @@ spec:
       storage: 1Gi
   volumeName: gatus-data-pv
   storageClassName: nfs
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: gatus-data-local
+  namespace: homelab-services
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: local-path

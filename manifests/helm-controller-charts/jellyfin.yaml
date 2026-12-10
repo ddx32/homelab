@@ -39,6 +39,25 @@ spec:
     containerSecurityContext:
       runAsUser: 1000
       runAsGroup: 1000
+    # /config/data (jellyfin.db, SQLite) is a local-path volume on kube-worker: SQLite must
+    # not live on NFS (see AGENTS.md). The rest of /config (metadata, config) stays on NFS;
+    # the NFS config/data is the stale pre-move copy, used only to seed an empty volume.
+    nodeSelector:
+      kubernetes.io/hostname: kube-worker
+    volumes:
+      - name: data-local
+        persistentVolumeClaim:
+          claimName: jellyfin-data-local
+    volumeMounts:
+      - name: data-local
+        mountPath: /config/data
+    extraInitContainers:
+      - name: seed-data
+        image: busybox:1.37.0
+        command: ["sh", "-c", "[ -e /local/.seeded ] || { cp -R /config/data/. /local/ && touch /local/.seeded; }"]
+        volumeMounts:
+          - {name: config, mountPath: /config, readOnly: true}
+          - {name: data-local, mountPath: /local}
     persistence:
       config:
         enabled: true
@@ -108,3 +127,16 @@ spec:
   volumeName: jellyfin-media-pv
   storageClassName: nfs
    
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-data-local
+  namespace: jellyfin
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: local-path
