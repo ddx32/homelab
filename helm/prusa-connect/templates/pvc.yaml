@@ -1,7 +1,11 @@
+# "keep": a helm-controller reinstall (after a failed release) would otherwise delete this
+# claim, leaving the Retain PV Released and the new claim Pending until its claimRef is cleared.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: {{ .Values.name }}-pvc
+  annotations:
+    helm.sh/resource-policy: keep
 spec:
   accessModes:
     - ReadWriteOnce

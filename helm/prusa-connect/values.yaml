@@ -1,7 +1,7 @@
 name: prusa-connect
 # Upstream image; pin imageTag in manifests/helm-controller-charts/prusa-connect.yaml (no "v" prefix).
 image: ghcr.io/prusa3d/prusa-connect
-imageTag: 0.1.0-beta.2
+imageTag: 0.1.0-beta.4
 port: 8080
 # LoadBalancer: printers reach the server directly over the LAN (servicelb, both node IPs).
 serviceType: LoadBalancer
